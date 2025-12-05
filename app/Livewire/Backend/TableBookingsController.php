@@ -9,6 +9,7 @@ use Livewire\WithPagination;
 use Livewire\WithFileUploads;
 use Exception;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 
 class TableBookingsController extends Component
@@ -32,9 +33,13 @@ class TableBookingsController extends Component
     public $persons;
     public $date;
     public $time;
-    
-    protected array $rules = [
-        
+
+    public array $rules = [
+        'name' => 'required|string|max:255',
+        'phone' => 'required|string|max:20',
+        'persons' => 'required|integer|min:1',
+        'date' => 'required|date|after_or_equal:today',
+        'time' => 'required|date_format:H:i'
     ];
 
     public function mount(): void
@@ -68,14 +73,14 @@ class TableBookingsController extends Component
             $this->reset([...$this->fillableAttributes(), 'showCreateForm']);
             $this->calculateNextId();
         } catch (Exception $e) {
-            session()->flash('error', 'Failed to create ' . TableBookings . ': ' . $e->getMessage());
-            Log::error('Error creating ' . TableBookings . ': ' . $e->getMessage());
+            session()->flash('error', 'Failed to create TableBookings: ' . $e->getMessage());
+            Log::error('Error creating TableBookings: ' . $e->getMessage());
         }
     }
 
     public function incrementClick(string $field, int $id, mixed $value): void
     {
-        $key = "$field-$id";
+        $key = "{$field}-{$id}";
         $this->clickCount[$key] = ($this->clickCount[$key] ?? 0) + 1;
 
         if ($this->clickCount[$key] === 4) {
@@ -99,15 +104,26 @@ class TableBookingsController extends Component
             return;
         }
 
-        $this->validate([
-            $field => $this->rules[$field] ?? 'required',
+        // If the field exists in the rules, validate it
+        $validationRule = $this->rules[$field] ?? 'required';
+        
+        // Manually validate the input
+        $validator = Validator::make([$field => $this->editingValue], [
+            $field => $validationRule
         ]);
+    
+        if ($validator->fails()) {
+            session()->flash('error', 'Validation failed: ' . $validator->errors()->first());
+            return;
+        }
 
         $record->$field = $this->editingValue;
         $record->save();
 
         $this->editingField = null;
         $this->editingValue = '';
+
+        session()->flash('message', 'Saved successfully.');
     }
 
     public function delete(): void
@@ -143,7 +159,7 @@ class TableBookingsController extends Component
         }
 
         return $query->orderBy($this->sortField, $this->sortDirection)
-                    ->paginate($this->perPage);
+            ->paginate($this->perPage);
     }
 
     private function formatReturn($query, $fillable): array
@@ -167,7 +183,6 @@ class TableBookingsController extends Component
             ],
         ];
     }
-
 
     private function determineInputTypes(array $fillable): array
     {

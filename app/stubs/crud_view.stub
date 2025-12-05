@@ -23,10 +23,8 @@
         <tr>
             <th><input type="checkbox" wire:model="selectAll" aria-label="Select all rows"></th>
             <th wire:click="sortBy('id')">ID</th>
-            @foreach ($tabledata[0] ?? [] as $field => $value)
-                @if (!in_array($field, ['id', 'created_at', 'updated_at']))
-                    <th wire:click="sortBy('{{ $field }}')">{{ ucfirst($field) }}</th>
-                @endif
+            @foreach ($fields as $field)
+                <th wire:click="sortBy('{{ $field }}')">{{ ucfirst($field) }}</th>
             @endforeach
             <th>Created At</th>
             <th>Updated At</th>
@@ -38,12 +36,10 @@
             <tr>
                 <td></td>
                 <td>{{ $nextId }}</td>
-                @foreach ($tabledata[0] ?? [] as $field => $value)
-                    @if (!in_array($field, ['id', 'created_at', 'updated_at']))
-                        <td>
-                            <input type="{{ $input_types[$field] ?? 'text' }}" wire:model="{{ $field }}" class="form-control blendInputs" placeholder="Enter {{ ucfirst($field) }}">
-                        </td>
-                    @endif
+                @foreach ($fields as $field)
+                    <td>
+                        <input type="{{ $input_types[$field] ?? 'text' }}" wire:model="{{ $field }}" class="form-control blendInputs" placeholder="Enter {{ ucfirst($field) }}">
+                    </td>
                 @endforeach
                 <td></td>
                 <td></td>

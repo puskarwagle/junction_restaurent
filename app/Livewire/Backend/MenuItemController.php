@@ -34,7 +34,6 @@ class MenuItemController extends Component
     public $image_path;
     public $description;
     public $type;
-    public $discount;
     public $is_special;
 
     public array $rules = [
@@ -44,6 +43,7 @@ class MenuItemController extends Component
         'image_path' => 'nullable|string',
         'description' => 'nullable|string',
         'type' => 'required|string|max:50',
+        'discount' => 'nullable|numeric|min:0|max:100',
         'is_special' => 'boolean'
     ];
 

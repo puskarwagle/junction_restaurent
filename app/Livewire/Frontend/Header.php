@@ -4,6 +4,7 @@ namespace App\Livewire\Frontend;
 
 use Livewire\Component;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 
 class Header extends Component
 {
@@ -41,6 +42,15 @@ class Header extends Component
             Log::error('Failed to update cart count: ' . $e->getMessage());
             $this->dispatch('console-log', message: 'Error: Failed to update cart count.');
         }
+    }
+
+    public function logout()
+    {
+        Auth::logout();
+        session()->invalidate();
+        session()->regenerateToken();
+
+        return redirect('/');
     }
 
     public function render()

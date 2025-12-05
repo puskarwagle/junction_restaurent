@@ -57,5 +57,4 @@ Route::get('coupon_codes', CouponCodeController::class)
     ->middleware(['auth'])
     ->name('coupon_codes');
 
-
 require __DIR__.'/auth.php';
